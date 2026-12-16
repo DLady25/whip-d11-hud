@@ -29,6 +29,10 @@ D11Hud = {
     Turbo = true,           -- boost gauge for cars with a whip_autos turbo
     Nitro = true,           -- nitrous arc for cars with a whip_autos nitrous bottle
 
+    Radio = true,           -- radio indicator under the voice circle (whip_voice's radio: off/on, frequency, speaker)
+    RadioSlot = false,      -- false: shown while the player carries a radio anywhere. Only from one equipment slot,
+                            -- e.g. d11_inventory's radio slot: { pocket = 'accessory', slot = 17 }
+
     Seatbelt = {
         Enabled = true,
         Key = 'B',              -- default key; players rebind it in Settings > Key Bindings > FiveM

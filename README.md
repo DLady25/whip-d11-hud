@@ -1,7 +1,7 @@
 # D11 HUD for WHIP
 
-> **Installing?** Follow [INSTALL.md](INSTALL.md) (English and Português): the whole D11 set on a stock whip_core
-> 1.2.0, step by step, with the patch order, server.cfg and what to check in the console.
+> **Installing?** Follow [INSTALL.md](INSTALL.md) (English and Português): the whole D11 set, step by step, with the
+> patch order, server.cfg and what to check in the console. d11_hud 1.2.0 is made for whip_core **1.6.3**.
 
 The HUD we run on District 11 (D11), for [WHIP](https://github.com/WHIPFX/whip_core). It draws in its own page and
 reads everything from whip_core's exports and stats: no framework bridge, no SQL.
@@ -20,6 +20,7 @@ reads everything from whip_core's exports and stats: no framework bridge, no SQL
 | **Seatbelt** | **B** buckles up (players rebind it in Settings > Key Bindings > FiveM). Unbuckled, a crash above 20 km/h throws you through the windscreen (160 km/h buckled); buckled, you can't leave the car until you unbuckle. Passengers get a small belt icon. `LocalPlayer.state.seatbelt` is there for other scripts. |
 | **Radar** | A round compass ring over WHIP's minimap (clipped round), the heading in degrees, area and street. |
 | **GPS card** | Next to the ring: the next turn, read off the GPS line itself, the distance to it and the distance left. |
+| **Radio** | A small pill under the voice circle while the player carries [whip_voice](https://github.com/WHIPFX/whip_voice)'s radio: grey and OFF when it is off, blue with the frequency when it is on, a speaker mark on speaker. `Radio = false` turns it off; `RadioSlot` shows it only from one equipment slot (d11_inventory's radio slot). |
 | **Ammo** | Rounds in the weapon, spare magazines and the weapon's silhouette with its attachments, from [whip_gunny](https://github.com/WHIPFX/whip_gunny) (`GetDrawnWeapon` and its own catalogue). GTA's ammo without gunny. |
 | **Action hints** | The keys that matter right now, in the bottom-right corner (seatbelt, engine, cancel an emote). `/hints on\|off\|bigger\|smaller` (`/legendas` in pt-BR). Other scripts can add theirs. |
 | **Low fuel** | A WHIP notification when the tank is at 20% or less. |
@@ -85,6 +86,8 @@ D11Hud = {
     Ammo = true,
     Turbo = true,
     Nitro = true,
+    Radio = true,           -- radio indicator (whip_voice)
+    RadioSlot = false,      -- or { pocket = 'accessory', slot = 17 }: only from that slot (d11_inventory)
     Seatbelt = { Enabled = true, Key = 'B', EjectKmh = 20, EjectBuckledKmh = 160 },
     Hints = { Enabled = true, Command = 'hints' },
     LowFuel = { Enabled = true, Threshold = 20, RepeatSeconds = 60 },
@@ -127,8 +130,16 @@ Texts are in `ui/locales.js` (the Portuguese text is the key; one map per langua
 
 ## Requirements
 
-- whip_core 1.0.1 or newer.
-- Optional: whip_autos (turbo and nitrous), whip_gunny (ammo), whip_fuel (fuel).
+- whip_core 1.0.1 or newer; this version is made for **1.6.3** (the optional patch applies to it as is).
+- Optional: whip_autos (turbo and nitrous), whip_gunny (ammo), whip_fuel (fuel), whip_voice (radio).
+
+## Changelog
+
+- **1.2.0**: radio indicator under the voice circle (whip_voice: off/on, frequency, speaker); checked against whip_core
+  1.6.3, and the whip_core patch applies to 1.6.3 unchanged.
+- **1.1.0**: the WHIP layer goes into d11_theme by itself (no line to uncomment).
+- **1.0.4**: says when d11_theme's `theme.css` does not import the WHIP layer yet.
+- **1.0.3**: status pills grow with their label.
 
 ## License
 

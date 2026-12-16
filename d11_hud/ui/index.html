@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="hud.css">
     <link rel="stylesheet" href="ammo.css">
     <link rel="stylesheet" href="belt.css">
+    <link rel="stylesheet" href="radio.css">
 </head>
 <body>
     <!-- d11_hud. WHIP's voice gauge stays in whip_core's page (only whip_core knows when the player talks): ../whip/hud.css
@@ -28,6 +29,19 @@
             </svg>
             <span class="seat-tag">P</span>
         </div>
+        <div id="radio" aria-hidden="true" aria-label="Radio">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 7V2"></path>
+                <rect x="6" y="7" width="12" height="15" rx="2"></rect>
+                <path d="M9 11h6M9 14h6"></path>
+                <circle cx="12" cy="18" r="1"></circle>
+            </svg>
+            <span class="radio-freq"></span>
+            <svg class="radio-speaker" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9v6h4l5 4V5L8 9z"></path>
+                <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"></path>
+            </svg>
+        </div>
     </main>
     <script src="locales.js"></script>
     <script src="icons.js"></script>
@@ -36,6 +50,7 @@
     <script src="gauge.js"></script>
     <script src="ammo.js"></script>
     <script src="belt.js"></script>
+    <script src="radio.js"></script>
     <script src="radar.js"></script>
     <script src="route.js"></script>
     <script src="hints.js"></script>

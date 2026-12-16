@@ -11,6 +11,8 @@ window.D11Locales = {
         'Portas travadas': 'Doors locked', 'Portas destravadas': 'Doors unlocked',
         'Trem baixado': 'Gear down', 'Trem recolhido': 'Gear up',
         'RUMO': 'HDG', 'TREM': 'GEAR', 'COMBUSTÍVEL': 'FUEL',
+        // radio indicator, switched off
+        'DESL': 'OFF',
         // compass (L = leste, O = oeste)
         'L': 'E', 'SO': 'SW', 'O': 'W', 'NO': 'NW',
     },

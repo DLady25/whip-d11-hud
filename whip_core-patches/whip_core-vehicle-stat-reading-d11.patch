@@ -1,7 +1,7 @@
 d11_hud: optional whip_core patch (whip_core-vehicle-stat-reading-d11).
 Adds exports.whip_core:GetVehicleStatReading(name, { entity = veh }): this client's live gauge reading for a vehicle stat,
 the number whip_core's own capsule draws (whip_autos' turbo boost and nitrous for the driver). Read only.
-Made on whip_core 1.0.1; applies to 1.1.0. From resources/: patch -p1 < whip_core-vehicle-stat-reading-d11.patch
+Made on whip_core 1.0.1; applies cleanly to 1.6.3 (no offset, no fuzz). From resources/: patch -p1 < whip_core-vehicle-stat-reading-d11.patch
 This patch changes whip_core and is under whip_core's license (LGPL-3.0).
 
 --- a/whip_core/client/vehicles.lua

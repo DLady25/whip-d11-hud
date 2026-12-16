@@ -17,6 +17,7 @@ reads everything from whip_core's exports and stats: no framework bridge, no SQL
 | **Seatbelt** | **B** buckles up (players rebind it in Settings > Key Bindings > FiveM). Unbuckled, a crash above 20 km/h throws you through the windscreen (160 km/h buckled); buckled, you can't leave the car until you unbuckle. Passengers get a small belt icon. `LocalPlayer.state.seatbelt` is there for other scripts. |
 | **Radar** | A round compass ring over WHIP's minimap (clipped round), the heading in degrees, area and street. |
 | **GPS card** | Next to the ring: the next turn, read off the GPS line itself, the distance to it and the distance left. |
+| **Radio** | A small pill under the voice circle while the player carries [whip_voice](https://github.com/WHIPFX/whip_voice)'s radio: grey and OFF when it is off, blue with the frequency when it is on, a speaker mark on speaker. `Radio = false` turns it off; `RadioSlot` shows it only from one equipment slot (d11_inventory's radio slot). |
 | **Ammo** | Rounds in the weapon, spare magazines and the weapon's silhouette with its attachments, from [whip_gunny](https://github.com/WHIPFX/whip_gunny) (`GetDrawnWeapon` and its own catalogue). GTA's ammo without gunny. |
 | **Action hints** | The keys that matter right now, in the bottom-right corner (seatbelt, engine, cancel an emote). `/hints on\|off\|bigger\|smaller` (`/legendas` in pt-BR). Other scripts can add theirs. |
 | **Low fuel** | A WHIP notification when the tank is at 20% or less. |
@@ -41,8 +42,9 @@ theme resource)? Add these lines to your theme's `theme.css` and set `WhipLayer 
 @import url('https://cfx-nui-d11_hud/whip/status.css');  /* WHIP's status gauges hidden, voice as a circle */
 ```
 
-Running [d11_theme](https://github.com/DLady25/whip-d11-theme), our WHIP theme? Uncomment the two d11_hud lines at the
-top of its `theme.css` (1.0.1 ships them commented out, so the theme still loads without d11_hud). The old `whip_theme_d12` from the D11 Starter Kit does not round the minimap: replace it with d11_theme.
+Running [d11_theme](https://github.com/DLady25/whip-d11-theme) 1.1.0, our WHIP theme? Nothing to edit: the theme takes
+d11_hud's layer while d11_hud runs and drops it when d11_hud stops. The old `whip_theme_d12` from the D11 Starter
+Kit does not round the minimap: replace it with d11_theme.
 
 At start the server console says which way it went, in a `[d11_hud] WHIP layer ...` line, and each player gets the
 same line in F8 a few seconds after loading in.
@@ -52,8 +54,8 @@ minimap in the game itself, under the page, so no CSS can move it: it would stay
 
 ### Keeping WHIP's own health gauges
 
-Like WHIP's gauges better than d11_hud's pills? Set `Status = false` in `config.lua` and delete the `whip/status.css`
-line from `d11_hud/theme.css` (or don't import it into your theme). d11_hud then draws no health, armour, hunger or
+Like WHIP's gauges better than d11_hud's pills? Set `Status = false` in `config.lua` (with your own theme, also don't
+import `whip/status.css` into it). d11_hud then draws no health, armour, hunger or
 thirst, and WHIP's own gauges stay; the map, speedometer, turbo, nitrous, seatbelt, ammo and hints don't change.
 
 ## Troubleshooting
@@ -81,6 +83,8 @@ D11Hud = {
     Ammo = true,
     Turbo = true,
     Nitro = true,
+    Radio = true,           -- radio indicator (whip_voice)
+    RadioSlot = false,      -- or { pocket = 'accessory', slot = 17 }: only from that slot (d11_inventory)
     Seatbelt = { Enabled = true, Key = 'B', EjectKmh = 20, EjectBuckledKmh = 160 },
     Hints = { Enabled = true, Command = 'hints' },
     LowFuel = { Enabled = true, Threshold = 20, RepeatSeconds = 60 },
@@ -123,8 +127,16 @@ Texts are in `ui/locales.js` (the Portuguese text is the key; one map per langua
 
 ## Requirements
 
-- whip_core 1.0.1 or newer.
-- Optional: whip_autos (turbo and nitrous), whip_gunny (ammo), whip_fuel (fuel).
+- whip_core 1.0.1 or newer; this version is made for **1.6.3** (the optional patch applies to it as is).
+- Optional: whip_autos (turbo and nitrous), whip_gunny (ammo), whip_fuel (fuel), whip_voice (radio).
+
+## Changelog
+
+- **1.2.0**: radio indicator under the voice circle (whip_voice: off/on, frequency, speaker); checked against whip_core
+  1.6.3, and the whip_core patch applies to 1.6.3 unchanged.
+- **1.1.0**: the WHIP layer goes into d11_theme by itself (no line to uncomment).
+- **1.0.4**: says when d11_theme's `theme.css` does not import the WHIP layer yet.
+- **1.0.3**: status pills grow with their label.
 
 ## License
 
