@@ -1,8 +1,8 @@
--- The ring over WHIP's minimap: a compass that turns with the camera, the heading in degrees, and area and street
--- under it. The map itself is WHIP's (#minimap3d), clipped round under the ring by whip/hud.css.
+-- What goes with WHIP's round minimap: the street, the area and the way the camera faces, under it. The map, its rim and
+-- the north mark are WHIP's (#minimap3d).
 --   radar ..... shown when WHIP shows the minimap: in a vehicle / on foot as the player set it in WHIP's map options
 --               (GetPlayerSetting 'map.inVehicle' / 'map.onFoot'), with the HUD active (logged in, alive, no screen)
---   heading ... the camera's, 20 times a second in half-degree steps (sent only when it moves)
+--   heading ... the way the camera faces, one of eight, four times a second (sent only when it changes)
 --   location .. area and street, every second
 
 if D11Hud.Radar == false then return end
@@ -51,16 +51,14 @@ CreateThread(function()
     end
 end)
 
--- the heading, light, only with the radar on screen
+-- the way the camera faces, only with the radar on screen
 CreateThread(function()
     while true do
         if Hud.state.radar == true then
-            local heading = math.floor(((360.0 - GetGameplayCamRot(0).z) % 360) * 2) / 2
+            local heading = math.floor(((360.0 - GetGameplayCamRot(0).z) % 360 + 22.5) / 45) % 8 * 45
             if Hud.state.heading ~= heading then Hud.set('heading', heading) end
-            Wait(50)
-        else
-            Wait(250)
         end
+        Wait(250)
     end
 end)
 

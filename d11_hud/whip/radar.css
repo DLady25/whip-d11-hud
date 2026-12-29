@@ -1,0 +1,20 @@
+/* The round minimap, with whip_core-patches/whip_core-radar-d11.patch: the map's box is the circle's own (--mm-round, read by
+   minimap.js), so only what shows is drawn, and the waypoint and far blips stay on the circle's edge. --mm-span: the
+   share of the metres set in WHIP's Minimap settings that fits the circle. Changing the size? Change #radar in
+   ui/hud.css too. */
+#minimap3d {
+    --mm-round: 1;
+    --mm-span: 0.52;
+    left: 3vh !important;
+    top: 3vh !important;
+    width: 18.4vh !important;
+    height: 18.4vh !important;
+    transform: none;
+    box-shadow: 0 0 0 0.28vh #101419, 0 0 0 0.4vh rgba(235, 242, 237, 0.22), 0 0.4vh 1.4vh rgba(0, 0, 0, 0.45) !important;
+}
+#minimap3d .mm-north {
+    background: #101419;
+    color: #EBF2ED;
+    box-shadow: 0 0 0 1px rgba(235, 242, 237, 0.35);
+    font-size: calc(10.5px * var(--mm-s));
+}

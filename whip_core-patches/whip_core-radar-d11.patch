@@ -1,0 +1,181 @@
+d11_hud's radar for whip_core 1.6.4 (whip-d11-hud 1.3.0; LGPL-3.0, like whip_core).
+A theme can give WHIP's minimap a round box of its own (--mm-round, --mm-span on #minimap3d): only the circle is drawn, a
+third fewer pixels, and far blips and the waypoint are pinned to its edge. The map's frame rate holds on any game frame
+rate (Wait(16) came out as 48 a second at 144 fps), moving blips glide between readings, and the default is 120 a second
+(players change it in WHIP's Minimap settings).
+Optional: without it d11_hud rounds WHIP's own box, as before. Made on the v1.6.4 tag. Apply from resources/:
+patch -p1 < whip_core-radar-d11.patch
+
+--- a/whip_core/client/minimap.lua
++++ b/whip_core/client/minimap.lua
+@@ -81,7 +81,7 @@
+     help = 'How often the minimap is drawn while it moves. Higher is smoother and costs more; standing still costs nothing.',
+     options = { { value = 120, label = '120' }, { value = 60, label = '60' }, { value = 45, label = '45' },
+         { value = 30, label = '30' }, { value = 15, label = '15' } },
+-    default = 60,
++    default = 120,
+     page = true, forced = server('fps'),
+ })
+ 
+@@ -191,10 +191,10 @@
+     visible = function() return PlayerPrefs.get('mm.tiltWithSpeed') == true end,
+ })
+ 
+-local poseMs = 16               -- the pose, at most this often: 1000 / map.fps
++local poseMs = 1000 / 60        -- the pose, this often: 1000 / map.fps
+ 
+ local function readFps()
+-    poseMs = math.floor(1000 / (tonumber(PlayerPrefs.get('map.fps')) or 60))
++    poseMs = 1000 / math.max(1, tonumber(PlayerPrefs.get('map.fps')) or 120)
+ end
+ readFps()
+ PlayerPrefs.onChange('map.fps', readFps)
+@@ -587,6 +587,9 @@
+ local _pose = { action = 'minimapPose' }
+ local function poseLoop(gen)
+     local sent = false   -- nothing sent yet by this loop: the first pass always sends
++    -- D11: paced on a running clock, looked at every frame. Wait(16) is rounded up to whole frames: 60 came out as 48 at
++    -- 144 fps and 37 at 75, unevenly, and the map stuttered however smooth the game was.
++    local nextAt = GetGameTimer()
+     local classVeh, classOf = 0, nil   -- a car's class does not change: asked once a car, not on every pose
+     while gen == feedGen do
+         local cost = WhipCost.start()
+@@ -609,7 +612,8 @@
+             SendNUIMessage(p)
+         end
+         WhipCost.stop('minimap: pose', cost)
+-        Wait(poseMs)
++        nextAt = math.max(nextAt + poseMs, GetGameTimer())
++        repeat Wait(0) until GetGameTimer() >= nextAt - 2 or gen ~= feedGen
+     end
+ end
+ 
+--- a/whip_core/html/js/minimap.js
++++ b/whip_core/html/js/minimap.js
+@@ -41,6 +41,8 @@
+ 
+ /** A frame this early is still on time: the browser's own frames wobble by a millisecond or two. */
+ const FRAME_SLACK_MS = 2;
++/** D11: moving blips are told ten times a second (client/minimap.lua MOVES_MS): each glides over a little more than that. */
++const MOVE_GLIDE_MS = 110;
+ /** The GPS line, px wide (the preview's grows with it). */
+ const ROUTE_WIDTH = 4;
+ /** A far mark pinned with its middle this far inside the map's edge (px): ON the edge, standing out over the border
+@@ -68,7 +70,7 @@
+     const u = MPS[speedUnit] || MPS.mph;
+     const from = Math.max(0, num('mm.speedFrom', 0)) * u;
+     return {
+-        fps: Math.max(1, num('map.fps', 60)),
++        fps: Math.max(1, num('map.fps', 120)),
+         footM: Math.max(10, num('mm.viewFoot', 230)),
+         slowM: Math.max(10, num('mm.viewSlow', 290)),
+         fastM: Math.max(10, num('mm.viewFast', 800)),
+@@ -90,8 +92,9 @@
+  *  the vehicle's moving toward the top-speed tilt with speed when the player asked for that; the player low in the box
+  *  or in its middle; the map turning with the camera, or north up (a camera always facing north). True if the picture
+  *  changed. */
+-function tune(cam, p, boxW) {
++function tune(cam, p, boxW, span = 1) {
+     const s = settings(), o = cam.o, speed = Math.max(0, p.speed || 0);
++    boxW /= span;   // D11: a theme's round box shows this share of the metres set (--mm-span)
+     o.footPxPerMetre = boxW / s.footM;
+     o.slowPxPerMetre = boxW / s.slowM;
+     o.fastPxPerMetre = boxW / s.fastM;
+@@ -133,6 +136,7 @@
+         this.playerEl = root.querySelector('.mm-player');
+         this.box = { w: 330, h: 179 };
+         this.shape = 'rounded';
++        this.span = 1;             // D11: the share of the metres set that this box shows (placeBox)
+         this.gl = null;
+         this.cam = null;
+         this.shown = false;
+@@ -173,7 +177,7 @@
+     /** A pose: { x, y, heading, camYaw, speed, inVehicle, vehicleClass }. */
+     pose(p) {
+         this.heading = p.heading || 0;
+-        if (this.cam && tune(this.cam, p, this.box.w)) this.kick();
++        if (this.cam && tune(this.cam, p, this.box.w, this.span)) this.kick();
+     }
+ 
+     show(on) {
+@@ -222,8 +226,8 @@
+         this.frames++;
+ 
+         this.syncMarks();
+-        this.placeMarks(v, s.upright);
+-        if (!this.cam.settled) this.pending = requestAnimationFrame(this.frame);
++        const gliding = this.placeMarks(v, s.upright, now);
++        if (!this.cam.settled || gliding) this.pending = requestAnimationFrame(this.frame);
+     }
+ 
+     /** The marks for the blips there are now: an icon already up stays, unless its look changed. */
+@@ -327,7 +331,8 @@
+     }
+ 
+     /** @param upright  the player's "Upright markers" */
+-    placeMarks(v, upright) {
++    placeMarks(v, upright, now = performance.now()) {
++        let gliding = false;   // D11: a moving blip still on its way to where it was last said to be
+         // The player is the view's own point (the camera follows them), the arrow turned by their heading less the map's.
+         const me = this.gl.project(v.x, v.y);
+         this.playerEl.style.transform = 'translate(' + me.sx.toFixed(1) + 'px,' + me.sy.toFixed(1) + 'px) rotate(' + (v.yaw - this.heading) + 'deg)';
+@@ -339,12 +344,19 @@
+             const b = data.blips.get(id);
+             if (!b) continue;
+             el.classList.toggle('mm-flash', !!b.flash);
+-            this.place(el, me, b.x, b.y, b.short, b.rot, v.yaw, upright);
++            let x = b.x, y = b.y;
++            if (b.from) {
++                const f = Math.max(0, (now - b.from[2]) / MOVE_GLIDE_MS);
++                if (f < 1) { x = b.from[0] + (x - b.from[0]) * f; y = b.from[1] + (y - b.from[1]) * f; gliding = true; }
++                else b.from = null;
++            }
++            this.place(el, me, x, y, b.short, b.rot, v.yaw, upright);
+         }
+         if (this.waypointEl) {
+             if (data.waypoint) this.place(this.waypointEl, me, data.waypoint.x, data.waypoint.y, false, 0, v.yaw, upright);
+             else this.waypointEl.style.display = 'none';
+         }
++        return gliding;
+     }
+ 
+     destroy() {
+@@ -374,11 +386,20 @@
+     hudRoot.style.top = Math.round(boxFr.top * H) + 'px';
+     hudRoot.style.width = Math.max(1, Math.round(boxFr.width * W)) + 'px';
+     hudRoot.style.height = Math.max(1, Math.round(boxFr.height * H)) + 'px';
+-    hud.size(boxFr.width * W, boxFr.height * H);
++    // D11: a theme may give the HUD's map its own round box (--mm-round: 1 on #minimap3d, with its size). The map is then
++    // drawn at that size alone, and far marks are pinned to the circle rather than to a wider box cut away around it.
++    const css = getComputedStyle(hudRoot), round = css.getPropertyValue('--mm-round').trim() === '1';
++    hud.span = round ? Number(css.getPropertyValue('--mm-span')) || 1 : 1;
++    hud.setLook(round ? 'circle' : look.shape, round ? 'none' : look.border);
++    hudRoot.style.setProperty('--mm-k', round ? (1.1 * H / 1080).toFixed(3) : '1');   // its marks grow with the screen, as it does
++    if (round) hud.size(hudRoot.offsetWidth, hudRoot.offsetHeight);
++    else hud.size(boxFr.width * W, boxFr.height * H);
+     if (preview) preview.layout();
+ }
+ 
+ addEventListener('resize', placeBox);
++// D11: the theme's sheet may come after the box does: its size changing is what says so.
++new ResizeObserver(() => placeBox()).observe(hudRoot);
+ 
+ function syncShown() {
+     const on = want && !!statusHud && statusHud.classList.contains('visible');
+@@ -436,9 +457,15 @@
+ 
+ NuiRouter.register('minimapMoves', (d) => {
+     if (!d || !Array.isArray(d.m)) return;
++    const now = performance.now();
+     for (const [id, x, y, rot] of d.m) {
+         const b = data.blips.get(id);
+-        if (b) { b.x = x; b.y = y; if (typeof rot === 'number') b.rot = rot; }
++        if (b) {
++            // D11: from where it is drawn now, in a straight line, over the time to the next word of it
++            const f = b.from ? Math.min(1, (now - b.from[2]) / MOVE_GLIDE_MS) : 1;
++            const fx = b.from ? b.from[0] + (b.x - b.from[0]) * f : b.x, fy = b.from ? b.from[1] + (b.y - b.from[1]) * f : b.y;
++            b.from = Math.hypot(x - fx, y - fy) < 60 ? [fx, fy, now] : null;
++            b.x = x; b.y = y; if (typeof rot === 'number') b.rot = rot; }
+     }
+     for (const m of maps) m.kick();
+ });

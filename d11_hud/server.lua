@@ -18,10 +18,16 @@ local function report(on, text, theme)
     print(('%s[d11_hud] %s^0'):format(on and '^2' or '^3', text))
 end
 
+-- The round minimap: drawn as a circle by whip_core with whip_core-radar-d11.patch, or WHIP's own box cut round without it.
+local radarCss = LoadResourceFile(SELF, (LoadResourceFile('whip_core', 'html/js/minimap.js') or ''):find('--mm-round', 1, true)
+    and 'whip/radar.css' or 'whip/radar-stock.css') or ''
+SaveResourceFile(SELF, 'whip/radar-layer.css', radarCss, -1)   -- hud.css imports it
+
 -- The layer itself: hud.css, and status.css unless D11Hud.Status = false (WHIP's own gauges stay then).
 local function layerCss()
     local out = { "/* d11_hud's layer inside WHIP's page. Written by d11_hud when it starts, emptied when it stops: do not edit. */" }
-    out[#out + 1] = LoadResourceFile(SELF, 'whip/hud.css') or ''
+    out[#out + 1] = (LoadResourceFile(SELF, 'whip/hud.css') or ''):gsub('@import[^\n]*\n', '')   -- its import is the next line
+    out[#out + 1] = radarCss
     if D11Hud.Status ~= false then out[#out + 1] = LoadResourceFile(SELF, 'whip/status.css') or '' end
     return table.concat(out, '\n')
 end

@@ -7,12 +7,12 @@ window.D11Locales = {
         // speedometer indicators
         'Trem de pouso': 'Landing gear', 'Rotor': 'Rotor', 'Faróis': 'Lights', 'Cinto': 'Seatbelt', 'Travas': 'Locks',
         'Motor': 'Engine', 'Nitro': 'Nitrous', 'Turbo': 'Turbo',
+        'até o destino': 'to go',
+        'DESL': 'OFF',   // the radio indicator, switched off
         'Cinto afivelado': 'Seatbelt on', 'Cinto desafivelado': 'Seatbelt off',
         'Portas travadas': 'Doors locked', 'Portas destravadas': 'Doors unlocked',
         'Trem baixado': 'Gear down', 'Trem recolhido': 'Gear up',
         'RUMO': 'HDG', 'TREM': 'GEAR', 'COMBUSTÍVEL': 'FUEL',
-        // radio indicator, switched off
-        'DESL': 'OFF',
         // compass (L = leste, O = oeste)
         'L': 'E', 'SO': 'SW', 'O': 'W', 'NO': 'NW',
     },

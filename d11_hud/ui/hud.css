@@ -1,14 +1,19 @@
-/* d11_hud tokens. */
+/* d11_hud. One surface (--panel + --line), one type family (Geist 500 and 700, both shipped: no weight is faked by the
+   browser), no italics, no glow. 1rem = 16px at 1080p and grows with the screen height, as the radar does. */
 :root {
     --ink: #EBF2ED;            /* status white */
+    --muted: rgba(235, 242, 237, .62);
     --panel: rgba(16, 20, 25, .88);
-    --line: rgba(235, 242, 237, .16);
-    --accent: #009CE4;         /* the logo blue */
-    --talk: #a8d58d;
+    --line: rgba(235, 242, 237, .14);
+    --track: rgba(235, 242, 237, .18);
+    --accent: #2FA4F0;         /* the logo blue, light enough to read on the dark panel */
     --radio: #62c8f2;
-    --crit: #ef655b;
+    --crit: #ff6257;
     --warn: #f7ca5c;
+    --size: 2.6rem;            /* the height of everything on the bottom row */
 }
+
+html { font-size: 1.4815vh; }
 
 html, body {
     margin: 0;
@@ -16,10 +21,10 @@ html, body {
     height: 100%;
     overflow: hidden;
     background: transparent;
-    font-size: 16px;
     color: var(--ink);
     user-select: none;
 }
+body { font: 500 1rem/1 D11Text, sans-serif; font-variant-numeric: tabular-nums; }
 
 #hud { position: fixed; inset: 0; pointer-events: none; }
 #hud > .area { position: absolute; }
@@ -31,186 +36,130 @@ html.hud-hidden #hud,
 html.inventory-open #hud { visibility: hidden; }
 html.inactive #hud { visibility: hidden; }
 
-@font-face { font-family: D11Display; src: url('fonts/Quantico-Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
 @font-face { font-family: D11Text; src: url('fonts/Geist-Medium.woff2') format('woff2'); font-weight: 500; font-display: block; }
+@font-face { font-family: D11Text; src: url('fonts/Geist-Bold.woff2') format('woff2'); font-weight: 700; font-display: block; }
 
-@keyframes d12-pulse { 50% { opacity: .35; } }
-.low { animation: d12-pulse 1s ease-in-out infinite; }
+@keyframes d11-pulse { 50% { opacity: .4; } }
 
-svg.ic { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+svg.ic, svg.gi { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- status ---------- */
-#status { left: 2rem; bottom: 2rem; }
-.st { display: flex; align-items: flex-start; gap: .5rem; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .55)); }
+.panel, #radio, #passenger-seatbelt { background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
 
-/* voice: just the circle; its size is the range */
-.mic { position: relative; width: 2.1rem; height: 2.1rem; flex: none; color: var(--ink); }
-#voice { position: absolute; right: 2rem; bottom: 14.5rem; filter: drop-shadow(0 2px 4px #0009); }
-.radio-dot { position: absolute; right: -.7rem; top: -.15rem; width: .45rem; height: .45rem;
-    box-sizing: border-box; border: 1.5px solid #929ba4; border-radius: 50%; background: #101419b3; }
-.radio-dot[data-state="ready"], .radio-dot[data-state="transmitting"] { border-color: var(--radio); }
-.radio-dot[data-state="transmitting"] { background: var(--radio); box-shadow: 0 0 5px #62c8f299; }
-.radio-dot[data-state="muted"] { border-color: var(--crit); }
-.radio-dot[data-state="muted"]::after { content: ''; position: absolute; left: -2px; right: -2px; top: 50%;
-    height: 1.5px; background: var(--crit); transform: translateY(-50%) rotate(-45deg); }
-.mic svg.wave { position: absolute; inset: -.35rem; width: calc(100% + .7rem); height: calc(100% + .7rem); overflow: visible; fill: none; stroke-linejoin: round; }
-.mic .w1 { stroke: currentColor; stroke-width: 1.8; fill: var(--panel); }
-.mic .w2 { stroke: currentColor; stroke-width: 1.2; opacity: .35; }
-.mic .cut { stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-.mic:not(.talk):not(.radio):not(.mute) .w1 { stroke-opacity: .5; }
-.mic.talk svg.wave, .mic.radio svg.wave { filter: drop-shadow(0 0 3px currentColor); }
-.mic.talk { color: var(--talk); }
-.mic.radio { color: var(--radio); }
-.mic.mute { color: var(--crit); }
+/* ---------- status: [health and armour] [hunger] [thirst] [what matters now]; over it, WHIP's voice circle and the radio ---------- */
+#status { left: 2rem; bottom: 2rem; display: flex; align-items: center; gap: .4rem; }
+/* no panel behind them: each rail is dark itself, and the icon and the number carry their own edge */
+.bars { height: var(--size); padding: 0 .35rem 0 .2rem; display: flex; flex-direction: column; justify-content: center; gap: .42rem; }
+.bar { display: flex; align-items: center; gap: .5rem; height: .85rem; }
+.bar svg.ic { width: 1rem; height: 1rem; stroke-width: 2.4; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .9)) drop-shadow(0 1px 1px rgba(0, 0, 0, .7)); }
+.bar .rail { width: 9rem; height: .5rem; border-radius: 99px; background: rgba(16, 20, 25, .8); box-shadow: 0 0 0 1.5px rgba(16, 20, 25, .8); overflow: hidden; }
+.bar .rail i { display: block; height: 100%; border-radius: inherit; background: currentColor; transition: width .25s ease; }
+.bar b { width: 1.6rem; font-size: .85rem; font-weight: 700; color: var(--ink); text-shadow: 0 0 2px rgba(0, 0, 0, .95), 0 1px 2px rgba(0, 0, 0, .8); }
+.bar[data-k="armor"] svg.ic, .bar[data-k="armor"] .rail { color: var(--accent); }
+.bar.none { opacity: .6; }
+.bar.crit, .bar.crit b, .bar.crit svg.ic { color: var(--crit); }
+.bar.crit svg.ic { animation: d11-pulse 1s ease-in-out infinite; }
 
-/* the pill is the bar itself; text with difference reads dark on the full part and light on the empty one */
-/* min-width, not width: a longer label (ARMOUR in English) widens the pill instead of pushing the number out */
-.pg { display: flex; flex-direction: column; align-items: center; gap: .22rem; }
-.pill { position: relative; min-width: 8.6rem; height: 2.1rem; white-space: nowrap; padding: 0 .85rem 0 .35rem; box-sizing: border-box; border-radius: 99px; overflow: hidden; display: flex; align-items: center; gap: .45rem;
-    background: var(--panel); box-shadow: inset 0 0 0 1px var(--line), 0 3px 10px rgba(0, 0, 0, .45);
-    font: italic 700 1rem/1 D11Display, sans-serif; letter-spacing: .03em; text-transform: uppercase; color: #fff; }
-.pill .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; transform-origin: left; transition: transform .25s ease;
-    background: var(--pf, linear-gradient(180deg, #fafcfb 0%, #e3e9e5 100%)); box-shadow: inset 0 1px 0 #fff, inset -1px 0 0 rgba(0, 0, 0, .25); }
-.pill .lab { position: relative; display: flex; align-items: center; gap: .45rem; mix-blend-mode: difference; }
-.pill .bdg { width: 1.45rem; height: 1.45rem; display: grid; place-items: center; }
-.pill svg.ic { width: .95rem; height: .95rem; stroke-width: 2.3; }
-.pill .num { position: relative; flex: none; margin-left: auto; padding-left: .5rem; font: 500 .62rem D11Text, sans-serif; font-variant-numeric: tabular-nums; mix-blend-mode: difference; opacity: .8; }
-.pill.crit { --pf: linear-gradient(180deg, #ff7a70, #e2483e); }
-.pill.crit .lab, .pill.crit .num { mix-blend-mode: normal; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
-.pill.empty { color: rgba(235, 242, 237, .45); }
-.pill.empty .lab { mix-blend-mode: normal; }
-
-/* hunger/thirst: a thin line under the pill and its icon just below */
-.sub { width: 100%; display: flex; flex-direction: column; align-items: center; gap: .28rem; color: var(--ink); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .85)); }
-.sub.low { color: var(--crit); }
-.sub svg.ic { width: .95rem; height: .95rem; }
-.meter { width: 82%; height: .2rem; border-radius: 99px; background: rgba(235, 242, 237, .2); overflow: hidden; }
-.meter b { display: block; height: 100%; width: 100%; transform-origin: left; background: currentColor; box-shadow: 0 0 6px currentColor; transition: transform .2s linear; }
-
-/* contextual: orbs that fill from the bottom up */
-.orbs { display: flex; align-items: center; gap: .4rem; height: 2.1rem; margin-left: .1rem; }
-.orb { position: relative; width: 2.1rem; height: 2.1rem; flex: none; border-radius: 50%; overflow: hidden; color: var(--ink);
-    background: var(--panel); box-shadow: inset 0 0 0 .12rem rgba(235, 242, 237, .22); }
-.orb.low { color: var(--crit); }
-.orb .lvl { position: absolute; left: 0; right: 0; bottom: 0; background: currentColor; transition: height .2s linear; }
-.orb svg.ic { position: absolute; left: 50%; top: 50%; width: 1.1rem; height: 1.1rem; margin: -.55rem 0 0 -.55rem; color: #fff; mix-blend-mode: difference; }
-/* over red, difference would turn cyan: on alert the icon is plain white */
-.orb.low svg.ic { mix-blend-mode: normal; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
-@keyframes orb-in { from { opacity: 0; transform: scale(.4); } }
-.orb.enter { animation: orb-in .25s ease-out; }
-
-@media (prefers-reduced-motion: reduce) { .low, .orb.enter { animation: none; } }
+.ring { position: relative; width: var(--size); height: var(--size); flex: none; border-radius: 50%; background: var(--panel); }
+.ring[hidden] { display: none; }
+.ring .dial { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; transform: rotate(-90deg); }
+.ring .dial circle { stroke-width: 3; stroke: var(--track); }
+.ring .dial .lit { stroke: currentColor; transition: stroke-dasharray .25s linear; }
+.ring svg.ic { position: absolute; left: 50%; top: 50%; width: 1.15rem; height: 1.15rem; margin: -.575rem 0 0 -.575rem; }
+.ring.low { color: var(--crit); }
+.ring.low svg.ic { animation: d11-pulse 1s ease-in-out infinite; }
+@keyframes ring-in { from { opacity: 0; transform: scale(.7); } }
+.ring.enter { animation: ring-in .2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .ring.low svg.ic, .bar.crit svg.ic, .ring.enter { animation: none; } }
 
 /* ---------- speedometer (ui/gauge.js: one 180 x 180 SVG, radii listed there) ---------- */
-#gauge { right: 2rem; bottom: 1.5rem; }
-/* 1.15: a little bigger than 12rem; scaled from the bottom-right corner so it stays put */
-.gauge { position: relative; width: 14.5rem; height: 12rem; transform: scale(1.15); transform-origin: right bottom;
-    color: #f1f3f5; font-family: D11Display, sans-serif; font-weight: 700; filter: drop-shadow(0 1px 2px #0009); }
+#gauge { right: 2rem; bottom: 2rem; }
+/* the bottom-right corner steps aside for the phone, at the phone's own pace (ui/hud.js: makeRoom) */
+#gauge, #ammo, #hints, #passenger-seatbelt { transform: translateX(var(--aside, 0px)); }
+#gauge, #hints { transition: transform .35s cubic-bezier(.25, .46, .45, .94); }
+.gauge { position: relative; width: 13.4rem; display: flex; flex-direction: column; align-items: center; gap: .5rem; color: var(--ink); }
 .gauge[hidden], .g-ind > span[hidden] { display: none; }
-.g-dial { position: absolute; left: 0; top: 0; width: 12rem; height: 12rem; overflow: visible; fill: none; }
-.g-rim { stroke: #ffffff17; stroke-width: 1; }
-.g-inner { stroke: #ffffff0f; stroke-width: .75; }
-.g-rpm-track { stroke: #ffffff1a; stroke-width: 4.5; }
-.g-rpm { stroke-width: 4.5; }
-.g-reveal { transition: stroke-dasharray 100ms linear; }
-.electric .g-rpm { stroke: #38d6e8 !important; }
-.g-fuel-track { stroke: #ffffff1c; stroke-width: 3; stroke-linecap: round; }
-.g-fuel { stroke: var(--fuel-color, #edf1f4); stroke-width: 3; stroke-linecap: round; transition: stroke-dasharray 200ms linear, stroke 200ms linear; }
-/* nitrous: a thin arc inside the RPM band, on the left; turbo: the same on the right */
-.g-nitro-track, .g-turbo-track { stroke: #ffffff12; stroke-width: 2.5; stroke-linecap: round; }
-.g-nitro { stroke: #38c4ea; stroke-width: 2.5; stroke-linecap: round; filter: drop-shadow(0 0 1.5px #38c4ea80); transition: stroke-dasharray 120ms linear, stroke 120ms linear; }
-.g-nitro.burst { stroke: #9feeff; filter: drop-shadow(0 0 3px #62d8ff); }
-.g-turbo { stroke: #f7ca5c; stroke-width: 2.5; stroke-linecap: round; filter: drop-shadow(0 0 1.5px #f7ca5c80); transition: stroke-dasharray 120ms linear; }
-.g-turbo.full { stroke: #ffe08a; filter: drop-shadow(0 0 3px #f7ca5c); }
-/* the readout: SVG text in the dial's own units (1 unit = 12rem / 180) */
-.g-txt { fill: #f1f3f5; stroke: none; text-anchor: middle; dominant-baseline: central; font-family: D11Display, sans-serif; font-weight: 700; font-variant-numeric: tabular-nums; }
-.g-gear-ring { fill: #ffffff08; stroke: #edf1f4d0; stroke-width: 1.2; }
-.g-gear { font-size: 15px; font-style: italic; }
-.air .g-gear { font-size: 11px; }
-.g-gear-label { font-size: 6px; letter-spacing: .14em; fill-opacity: .55; }
-.g-speed { font-size: 41px; font-style: italic; letter-spacing: -.04em; }
-.g-unit { font-size: 8.5px; letter-spacing: .12em; }
-.g-boost { font-size: 11px; font-style: italic; fill: #f7ca5c; }
-.g-boost-u { font-size: 6px; font-style: normal; letter-spacing: .14em; fill: #f1f3f5; fill-opacity: .6; }
-.gi { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.g-fuel-icon { color: var(--fuel-color, #edf1f4); transition: color 200ms linear; }
-@keyframes g-blink { 50% { opacity: .2; } }
-.fuel-low .g-fuel, .fuel-low .g-fuel-icon { animation: g-blink 1.2s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .g-reveal, .g-fuel, .g-nitro, .g-turbo, .g-fuel-icon { transition: none; } .fuel-low .g-fuel, .fuel-low .g-fuel-icon { animation: none; } }
-svg.gi { width: 1rem; height: 1rem; }
-.g-ind { position: absolute; top: 1.6rem; bottom: .5rem; right: 0; display: flex; flex-direction: column; justify-content: center; gap: .35rem; }
-.g-ind > span { width: 1.7rem; min-height: 1.7rem; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%;
-    background: #101419b3; box-shadow: inset 0 0 0 1px #ffffff12; color: #ffffff59; transition: color 150ms linear, box-shadow 150ms linear; }
-.g-ind > .on { color: #eef2f5; box-shadow: inset 0 0 0 1px #ffffff2e; }
-.g-ind > .warning { color: #e9978e; }
-.g-ind > .blue { color: #7dc8ec; }
-.g-ind > [data-i="engine"] { color: var(--engine-color, #edf1f4); transition: color 200ms linear; }
+.g-dial { display: block; width: 13.4rem; height: 13.4rem; overflow: visible; fill: none; }
+.g-back { fill: rgba(16, 20, 25, .86); stroke: rgba(235, 242, 237, .14); stroke-width: 1; }
+.g-dash { stroke: rgba(235, 242, 237, .17); stroke-width: 6.5; transition: stroke 90ms linear; }
+.g-dash.lit { stroke: var(--c); }
+.electric .g-dash.lit { stroke: #38d6e8; }
+/* the bars outside: a dark edge under each, so they read over a bright street */
+.g-fuel-track, .g-nitro-track, .g-turbo-track, .g-vs-track { stroke: rgba(16, 20, 25, .86); stroke-width: 6.5; stroke-linecap: round; }
+.g-fuel, .g-nitro, .g-turbo { stroke-width: 3.5; stroke-linecap: round; transition: stroke-dasharray 140ms linear, stroke 140ms linear; }
+.g-fuel { stroke: var(--fuel-color, #EBF2ED); }
+.g-nitro { stroke: #38c4ea; }
+.g-nitro.burst { stroke: #a8f0ff; }
+.g-turbo { stroke: var(--warn); }
+.g-turbo.full { stroke: #ffe9a8; }
+.g-nitro-icon { color: #38c4ea; }
+.g-spot { fill: rgba(16, 20, 25, .86); }
+/* the readout: SVG text in the dial's own units (1 unit = 13.4rem / 180) */
+.g-txt { fill: var(--ink); stroke: none; text-anchor: middle; dominant-baseline: central; font-family: D11Text, sans-serif; font-weight: 700; font-variant-numeric: tabular-nums; }
+.g-gear { font-size: 17px; }
+.air .g-gear { font-size: 13px; }
+.g-speed { font-size: 50px; letter-spacing: -.035em; }
+.g-unit { font-size: 9.5px; letter-spacing: .06em; fill: var(--muted); }
+.g-boost { font-size: 10.5px; fill: var(--warn); }
+.g-boost-u { font-size: 8px; font-weight: 500; fill: var(--muted); }
+.gi { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.g-fuel-icon { color: var(--fuel-color, #EBF2ED); }
+@keyframes g-blink { 50% { opacity: .25; } }
+.fuel-low .g-fuel-icon { animation: g-blink 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .g-dash, .g-fuel, .g-nitro, .g-turbo { transition: none; } .fuel-low .g-fuel-icon { animation: none; } }
+.g-ind { display: flex; align-items: center; gap: .85rem; height: 2.1rem; padding: 0 .95rem; border-radius: 99px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+.g-ind > span { position: relative; display: flex; color: rgba(235, 242, 237, .34); transition: color 150ms linear; }
+.g-ind svg.gi { width: 1.15rem; height: 1.15rem; }
+.g-ind > .on { color: var(--ink); }
+.g-ind > .warning { color: var(--crit); }
+.g-ind > .blue { color: var(--radio); }
+.g-ind > [data-i="engine"] { color: var(--engine-color, #EBF2ED); }
 .g-ind .unlocked .shackle { transform: translateY(-2px) rotate(-24deg); transform-origin: 8px 10px; }
-.g-meter { width: .8rem; height: 2px; margin-top: .15rem; background: linear-gradient(to right, currentColor calc(var(--level, 0) * 100%), #ffffff20 0); }
 
 /* ---------- logo (D11Hud.Logo) ---------- */
-#brand { top: .5rem; right: 2rem; width: clamp(88px, 7vw, 132px); filter: drop-shadow(0 2px 3px #0008); }
+#brand { top: 1.6rem; right: 2rem; width: 9.6rem; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .45)); }
 #brand[hidden] { display: none; }
 #brand img { display: block; width: 100%; height: auto; }
 
-/* ---------- radar ring ----------
-   In vh because the minimap scales with the screen height. Change together with #minimap3d in ../whip/hud.css:
-   the centre and the size must match. */
-#radar { left: 3.15vh; top: 2.45vh; width: 16.69vh; height: 16.69vh; }
+/* ---------- radar ----------
+   The round map and its rim are WHIP's #minimap3d, sized by whip_theme_d12/css/status.css: 18.4vh at 3vh, 3vh, with a
+   .4vh rim. Here only what goes with it: where the player is, under it, and the route card beside it. */
+#radar { left: 12.2vh; top: 22.9vh; max-width: 20vh; transform: translateX(-50%); text-align: center;
+    text-shadow: 0 0 2px rgba(0, 0, 0, .95), 0 1px 2px rgba(0, 0, 0, .85), 0 0 8px rgba(0, 0, 0, .5); }
 #radar[hidden] { display: none; }
-.r-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.r-band { fill: none; stroke: url(#r-fade); }
-.r-edge { fill: none; stroke: var(--line); stroke-width: 1; }
-.r-dial { filter: drop-shadow(0 1px 2px #000) drop-shadow(0 0 2px #000a); }
-.r-dial line { stroke: var(--ink); stroke-width: 1; opacity: .9; }
-.r-dial line.major { stroke-width: 1.6; }
-.r-dial line.north { stroke: var(--accent); stroke-width: 2.4; opacity: 1; }
-.r-dial text { fill: var(--ink); text-anchor: middle; dominant-baseline: central; font-family: D11Text, sans-serif; }
-.r-dial .card { font: italic 700 15px D11Display, sans-serif; }
-.r-dial .inter { font-size: 9.5px; opacity: .85; }
-.r-dial .north { fill: var(--accent); }
-.r-pointer { fill: var(--ink); stroke: #101419; stroke-width: 1; }
-.r-deg { position: absolute; left: 50%; bottom: -.22vh; transform: translateX(-50%); padding: .26vh .72vh .26vh .78vh; border-radius: 99px; white-space: nowrap;
-    background: rgba(16, 20, 25, .94); box-shadow: inset 0 0 0 1px var(--line), 0 2px 6px #0007;
-    font: italic 700 .85vh/1 D11Display, sans-serif; font-variant-numeric: tabular-nums; color: var(--ink); }
-.r-deg i { font-style: inherit; color: var(--accent); margin-left: .33vh; }
-.r-under { position: absolute; left: 50%; top: calc(100% + .78vh); transform: translateX(-50%); width: 22vh; text-align: center;
-    font: italic 700 .98vh/1.25 D11Display, sans-serif; letter-spacing: .03em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
-.r-under span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.r-under span:empty { display: none; }
+#radar span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 .5vh .2vh; }
+#radar span:empty { display: none; }
+.r-street { font: 700 1.4vh/1.25 D11Text, sans-serif; }
+.r-area { margin-top: .2vh; font: 500 1.2vh/1.25 D11Text, sans-serif; color: rgba(235, 242, 237, .9); }
 
-/* GPS card: its left side is cut on the ring's radius, around the same centre as #radar */
-#route { left: 17vh; top: 14.9vh; filter: drop-shadow(0 2px 3px #0007); }
-.r-card { display: flex; align-items: center; gap: .55vh; height: 2.5vh; padding: 0 .95vh 0 2.8vh; box-sizing: border-box; border-radius: 0 .4vh .4vh 0;
-    background: var(--ink); color: #101419; font: italic 700 1.2vh/1 D11Display, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap;
-    -webkit-mask-image: radial-gradient(circle 8.8vh at -5.505vh -4.105vh, transparent 99.3%, #000 100%); }
+/* the next turn: the card's left side follows the radar's rim, cut on a circle round the map's own centre (12.2vh, 12.2vh)
+   a hair outside the rim (9.6vh). Move the card and the centre in the mask moves by as much. */
+#route { left: 18vh; top: 15.4vh; }
 #route[hidden] { display: none; }
-#route svg.ic { width: 1.5vh; height: 1.5vh; stroke-width: 2.6; }
-#route small { margin-left: -.2vh; font-size: .95vh; opacity: .75; }
-#route small[hidden] { display: none; }
+.r-card { display: flex; align-items: center; gap: 1vh; height: 4.6vh; padding: 0 1.4vh 0 3.9vh; box-sizing: border-box; border-radius: 0 1vh 1vh 0; white-space: nowrap;
+    -webkit-mask-image: radial-gradient(circle at -5.8vh -3.2vh, transparent 9.85vh, #000 calc(9.85vh + .7px)); }
+.r-turn { width: 3.4vh; height: 3.4vh; display: grid; place-items: center; border-radius: .7vh; background: #0a84d6; color: #fff; }
+.r-turn svg.ic { width: 2.2vh; height: 2.2vh; stroke-width: 2.6; }
+.r-card b { display: block; font-size: 1.75vh; font-weight: 700; }
+.r-card small { display: block; margin-top: .4vh; font-size: 1.2vh; color: var(--muted); }
 
 /* ---------- speedometer: aircraft ---------- */
-.gauge:not(.air) .g-horizon, .gauge:not(.air) .g-vs-wrap, .gauge:not(.air) .g-vs-icon, .gauge:not(.air) .g-air-only { display: none; }
+.gauge:not(.air) .g-horizon, .gauge:not(.air) .g-vs-wrap, .gauge:not(.air) .g-air-only { display: none; }
 .g-hz-line { stroke: #ffffff70; stroke-width: 1; }
-.g-pitch line { stroke: #ffffff1f; stroke-width: .7; }
-.g-vs-track { stroke: #ffffff1c; stroke-width: 3; stroke-linecap: round; }
-.g-vs { stroke: var(--vs-color, #62c8f2); stroke-width: 3; stroke-linecap: round; }
-.g-vs-zero { stroke: #ffffff80; stroke-width: 1; }
-.g-vs-icon { color: var(--vs-color, #62c8f2); }
-.g-alt { font-size: 10px; }
-.g-alt .g-n { font-style: italic; }
-.g-alt .g-u, .g-agl { font-size: 6px; letter-spacing: .12em; fill-opacity: .7; }
-.g-agl .g-n { font-size: 7.5px; font-style: italic; letter-spacing: 0; fill-opacity: 1; }
+.g-pitch line { stroke: #ffffff30; stroke-width: .8; }
+.g-vs { stroke: var(--vs-color, #62c8f2); stroke-width: 3.5; stroke-linecap: round; }
+.g-vs-zero { stroke: #ffffffb0; stroke-width: 1.2; }
+.g-alt { font-size: 11px; }
+.g-alt .g-u, .g-agl { font-size: 8px; font-weight: 500; fill: var(--muted); }
+.g-agl .g-n { font-weight: 700; fill: var(--ink); }
 .g-ind > .alarm { color: var(--crit); animation: g-blink .7s ease-in-out infinite; }
-.g-warn { position: absolute; left: 0; width: 12rem; bottom: -.4rem; text-align: center; }
-.g-warn span { display: inline-block; font: italic 700 .7rem/1 D11Display, sans-serif; letter-spacing: .14em; padding: .25rem .6rem; border-radius: 99px; background: var(--crit); color: #fff; animation: g-blink .7s ease-in-out infinite; }
+.g-warn { position: absolute; left: 0; right: 0; top: -2.1rem; text-align: center; }
+.g-warn span { display: inline-block; font-size: .85rem; font-weight: 700; padding: .4rem .8rem; border-radius: 99px; background: #d63c32; color: #fff; animation: g-blink .7s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .g-ind > .alarm, .g-warn span { animation: none; } }
 
 /* ---------- action hints, bottom-right corner ---------- */
-#hints { right: 2rem; bottom: 1.6rem; display: grid; justify-items: end; gap: .3em; width: max-content; max-width: min(28vw, 360px);
-    color: #f2f2f2; font: 600 14px/1.25 Arial, sans-serif; }
+#hints { right: 2rem; bottom: 2rem; display: grid; justify-items: end; gap: .4em; width: max-content; max-width: min(28vw, 24rem); font-size: 1rem; line-height: 1.25; }
 #hints:empty { display: none; }
-#hints .hint { display: flex; align-items: center; justify-content: flex-end; gap: .45em; max-width: 100%; padding: .12em .2em; background: rgba(0, 0, 0, .18); }
-#hints .hint span { text-align: right; overflow-wrap: anywhere; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
-#hints kbd { flex-shrink: 0; min-width: 1.65em; padding: .12em .4em; background: #e8e8e8; color: #151515; border-radius: 1px;
-    font: 700 .95em/1.2 Arial, sans-serif; text-align: center; text-shadow: none; }
+#hints .hint { display: flex; align-items: center; justify-content: flex-end; gap: .55em; max-width: 100%; }
+#hints .hint span { text-align: right; overflow-wrap: anywhere; text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 6px rgba(0, 0, 0, .45); }
+#hints kbd { flex-shrink: 0; min-width: 1.75em; padding: .22em .5em; box-sizing: border-box; border-radius: .35em; background: var(--panel); box-shadow: inset 0 0 0 1px rgba(235, 242, 237, .3);
+    font: 700 .92em/1.2 D11Text, sans-serif; text-align: center; }

@@ -1,33 +1,22 @@
 /* Weapon and ammo: bottom-right corner; in a vehicle it moves left of the speedometer. */
-#ammo {
-    position: absolute;
-    bottom: 2.2rem;
-    right: 5.5rem;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: .1rem;
-    pointer-events: none;
-    opacity: 0;
-    transform: translateY(.3rem);
-    transition: opacity .15s ease-out, transform .15s ease-out;
-    font-family: D11Text, 'Segoe UI', sans-serif;
-}
-#ammo.visible { opacity: 1; transform: translateY(0); }
-#ammo.in-vehicle { right: 22rem; }
-#ammo .mag { display: flex; align-items: center; gap: .3rem; margin-right: .6rem; opacity: .65; }
-#ammo .ammo-line { display: flex; align-items: center; }
-#ammo.melee .ammo-line { display: none; }
-#ammo .weapon-silhouette { position: relative; width: 7.5rem; height: 2.8125rem; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .85)); }
+#ammo { position: absolute; right: 2rem; bottom: 2rem; display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; opacity: 0; transition: opacity .15s ease-out, transform .35s cubic-bezier(.25, .46, .45, .94);
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .75)); }
+#ammo.visible { opacity: 1; }
+#ammo.in-vehicle { right: 17rem; }
+#ammo .weapon-silhouette { order: -1; position: relative; width: 8rem; height: 3rem; }
 #ammo .weapon-silhouette:empty { display: none; }
 #ammo .weapon-silhouette img { position: absolute; inset: 0; width: 100%; height: 100%; }
-#ammo .mag-icon { position: relative; width: .65rem; height: .9rem; }
+#ammo .ammo-line { display: flex; align-items: baseline; gap: .9rem; }
+#ammo.melee .ammo-line { display: none; }
+#ammo .rounds { display: flex; align-items: baseline; gap: .3rem; }
+#ammo .current { font-size: 2.3rem; font-weight: 700; letter-spacing: -.02em; }
+#ammo .sep { display: none; }
+#ammo .capacity { font-size: 1.1rem; color: rgba(235, 242, 237, .75); }
+#ammo .capacity::before { content: '/ '; }
+#ammo .mag { order: 1; display: flex; align-items: center; gap: .3rem; }
+#ammo .mag-icon { position: relative; width: .8rem; height: 1rem; }
 #ammo .mag-icon svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-#ammo .mag-outline { stroke: rgba(255, 255, 255, .45); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-#ammo .mag-fill { fill: #fff; clip-path: inset(100% 0 0 0); transition: clip-path .2s ease-out; }
-#ammo .spare { font-size: .8rem; font-weight: 600; color: rgba(255, 255, 255, .55); }
-#ammo .rounds { display: flex; align-items: baseline; gap: .25rem; font-style: italic; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
-#ammo .current { font-size: 1.65rem; font-weight: 800; color: #fff; letter-spacing: .01em; }
-#ammo .sep { font-size: .9rem; font-weight: 400; color: rgba(255, 255, 255, .3); }
-#ammo .capacity { font-size: .9rem; font-weight: 400; color: rgba(255, 255, 255, .55); }
-#ammo .current.empty, #ammo .spare.empty { color: #ef4444; }
+#ammo .mag-outline { stroke: var(--ink); fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+#ammo .mag-fill { display: none; }
+#ammo .spare { font-size: 1.1rem; font-weight: 700; }
+#ammo .current.empty, #ammo .spare.empty { color: var(--crit); }

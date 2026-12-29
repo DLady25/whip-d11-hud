@@ -8,13 +8,12 @@
         const edges = [];
         const gauge = document.querySelector('#gauge .gauge');
         if (vehicleVisible && gauge) {
-            const box = gauge.getBoundingClientRect();
-            if (box.width > 0) edges.push(box.left);
+            // offsetLeft: where it stands without the step aside for the phone (the hints take that step too)
+            if (gauge.offsetWidth > 0) edges.push(gauge.offsetParent.offsetLeft);
         }
         const ammoEl = document.getElementById('ammo');
         if (ammoEl && ammoEl.classList.contains('visible')) {
-            const box = ammoEl.getBoundingClientRect();
-            if (box.width > 0) edges.push(box.left);
+            if (ammoEl.offsetWidth > 0) edges.push(ammoEl.offsetLeft);
         }
         const right = edges.length ? Math.ceil(window.innerWidth - Math.min(...edges) + GAP) : null;
         root.style.right = right === null ? '' : `${right}px`;

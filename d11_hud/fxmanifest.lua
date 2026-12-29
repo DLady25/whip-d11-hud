@@ -5,7 +5,7 @@ lua54 'yes'
 name 'd11_hud'
 description 'D11 HUD for WHIP: status, speedometer with turbo and nitrous, seatbelt, round radar with GPS card, ammo, radio, action hints.'
 author 'District 11 (D11)'
-version '1.2.0'
+version '1.3.0'
 repository 'https://github.com/DLady25/whip-d11-hud'
 
 dependency 'whip_core'
@@ -25,6 +25,7 @@ client_scripts {
     'client/route.lua',
     'client/hints.lua',
     'client/radio.lua',
+    'client/phone.lua',
 }
 
 server_scripts {
@@ -39,6 +40,7 @@ files {
     'whip/hud.css',
     'whip/status.css',
     'whip/status-layer.css',
+    'whip/radar-layer.css',
     'ui/index.html',
     'ui/*.css',
     'ui/*.js',

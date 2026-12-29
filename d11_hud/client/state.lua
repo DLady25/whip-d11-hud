@@ -4,6 +4,7 @@ Hud = {
     state = {
         active = false,        -- logged in, alive and no WHIP screen open (client/status.lua)
         visible = true,
+        phone = false,         -- the phone's left edge on screen, 0-1 (client/phone.lua)
         inventoryOpen = false, -- WHIP's inventory already counts as an open screen
         locale = D11Hud.Locale,
         logo = D11Hud.Logo == true,

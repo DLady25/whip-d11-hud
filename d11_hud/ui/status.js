@@ -1,55 +1,41 @@
-// Player status: [HEALTH pill + hunger line] [ARMOUR pill + thirst line] [contextual orbs]
+// Player status, along the bottom left: health and armour as bars, hunger and thirst as rings, and the rest only when it
+// matters. Built once; a reading changes only what it moves.
 (() => {
     const icon = window.D11Icons;
     const root = document.getElementById('status');
-
     const LABEL = { health: 'Vida', armor: 'Colete' };
     // stress is the other way round: alert at 75 and up; the rest at 20 and below.
     const isLow = (key, v) => key === 'stress' ? v >= 75 : v <= 20;
-    // Contextual orbs only show when they matter.
-    const CONTEXTUAL = [
+    const RINGS = [
+        ['hunger', () => true],
+        ['thirst', () => true],
         ['stress', v => v >= 5],
         ['energy', v => v < 100],
         ['oxygen', v => v < 100],
     ];
 
-    root.innerHTML = `
-        <div class="st">
-            <div class="pg" data-k="health"></div>
-            <div class="pg" data-k="armor"></div>
-            <div class="orbs"></div>
-        </div>`;
-    const orbsEl = root.querySelector('.orbs');
-
-    // The pill is the bar: the light fill shrinks from right to left.
-    function group(key, subKey, s) {
-        const v = s[key], crit = key === 'health' && v <= 25;
-        const sv = s[subKey], subLow = isLow(subKey, sv);
-        return `
-            <div class="pill${crit ? ' crit low' : ''}${v <= 0 ? ' empty' : ''}">
-                <span class="fill" style="transform:scaleX(${v / 100})"></span>
-                <span class="lab"><span class="bdg">${icon(key)}</span>${D11Hud.T(LABEL[key])}</span>
-                <span class="num">${v}</span>
-            </div>
-            <span class="sub${subLow ? ' low' : ''}">
-                <span class="meter"><b style="transform:scaleX(${sv / 100})"></b></span>${icon(subKey)}
-            </span>`;
-    }
-
-    let shown = new Set();
-    function orbs(s) {
-        const list = CONTEXTUAL.filter(([k, when]) => when(s[k])).map(([k]) => k);
-        orbsEl.innerHTML = list.map(k => `
-            <span class="orb${isLow(k, s[k]) ? ' low' : ''}${shown.has(k) ? '' : ' enter'}">
-                <span class="lvl" style="height:${s[k]}%"></span>${icon(k)}
-            </span>`).join('');
-        shown = new Set(list);
-    }
+    root.innerHTML = `<div class="bars">${['health', 'armor'].map(k =>
+        `<div class="bar" data-k="${k}">${icon(k)}<span class="rail"><i></i></span><b></b></div>`).join('')}</div>${RINGS.map(([k]) =>
+        `<div class="ring" data-k="${k}" hidden><svg class="dial" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="16.5"/><circle class="lit" cx="21" cy="21" r="16.5" pathLength="100" stroke-dasharray="0 100"/></svg>${icon(k)}</div>`).join('')}`;
+    const el = k => root.querySelector(`[data-k="${k}"]`);
+    const bars = Object.keys(LABEL).map(k => { const e = el(k); return { k, e, fill: e.querySelector('i'), num: e.querySelector('b') }; });
+    const rings = RINGS.map(([k, when]) => { const e = el(k); return { k, when, e, lit: e.querySelector('.lit') }; });
 
     D11Hud.on('status', s => {
         if (!s) return;
-        root.querySelector('[data-k="health"]').innerHTML = group('health', 'hunger', s);
-        root.querySelector('[data-k="armor"]').innerHTML = group('armor', 'thirst', s);
-        orbs(s);
+        for (const { k, e, fill, num } of bars) {
+            fill.style.width = `${s[k]}%`;
+            num.textContent = s[k];
+            e.title = D11Hud.T(LABEL[k]);
+            e.classList.toggle('crit', k === 'health' && s[k] <= 25);
+            e.classList.toggle('none', s[k] <= 0);
+        }
+        for (const { k, when, e, lit } of rings) {
+            const show = when(s[k]);
+            e.classList.toggle('enter', show && e.hidden);
+            e.hidden = !show;
+            lit.setAttribute('stroke-dasharray', `${s[k]} 100`);
+            e.classList.toggle('low', isLow(k, s[k]));
+        }
     });
 })();

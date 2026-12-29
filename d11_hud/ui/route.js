@@ -11,10 +11,10 @@
     };
 
     root.hidden = true;
-    root.innerHTML = '<div class="r-card"><b></b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path/></svg><small></small></div>';
+    root.innerHTML = '<div class="r-card panel"><span class="r-turn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path/></svg></span><span><b></b><small></small></span></div>';
     const arrow = root.querySelector('path');
-    const distance = root.querySelector('b');
-    const ahead = root.querySelector('small');
+    const ahead = root.querySelector('b');
+    const left = root.querySelector('small');
 
     function format(meters) {
         if (meters < 1000) return `${meters} m`;
@@ -26,8 +26,9 @@
         root.hidden = !route;
         if (!route) return;
         arrow.setAttribute('d', ARROWS[route.maneuver] || ARROWS.straight);
-        distance.textContent = format(route.meters);
-        ahead.textContent = Number.isFinite(route.ahead) ? format(route.ahead) : '';
-        ahead.hidden = !ahead.textContent;
+        // big: the metres to the turn, or to the end when there is none ahead; small: what is left
+        const turn = Number.isFinite(route.ahead);
+        ahead.textContent = format(turn ? route.ahead : route.meters);
+        left.textContent = turn ? `${format(route.meters)} ${D11Hud.T('até o destino')}` : D11Hud.T('até o destino');
     });
 })();

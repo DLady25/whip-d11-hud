@@ -1,29 +1,15 @@
+@import url('radar-layer.css?v=1');
 /* ========================================
    d11_hud inside whip_core's page: the map and the dial (theme.css imports it).
      - hides WHIP's 3D rev dial (#vehicleDial): d11_hud's speedometer replaces it;
-     - clips WHIP's minimap round and moves it under d11_hud's radar ring.
+     - makes WHIP's minimap round, top left (radar-layer.css: server.lua picks it).
    WHIP's own status gauges are status.css's business (keep them: drop that import, README).
    From your own WHIP theme: @import url('https://cfx-nui-d11_hud/whip/hud.css');
    ======================================== */
 
 /* ---------- WHIP's 3D rev dial: d11_hud's speedometer replaces it ---------- */
 #vehicleDial { display: none !important; }
-/* ---------- round minimap under the radar ring ----------
-   The map is WHIP's (#minimap3d: minimap.js places and sizes it in px from hud_skin.lua's box). It moves to the
-   top-left corner, centred on d11_hud's ring (#radar: left 3.15vh, top 2.45vh, 16.69vh), and is clipped to a circle
-   the size of the ring's map (radius 110 of 128 in its 256 viewBox = 7.17vh). The box keeps its size, so the map does
-   not stretch: the centre comes from translate(-50%, -50%) on the box itself (left/top beat the inline style).
-   No white frame and no WHIP "N": the ring's compass does that. */
-#minimap3d {
-    left: calc(3.15vh + 16.69vh / 2) !important;
-    top: calc(2.45vh + 16.69vh / 2) !important;
-    transform: translate(-50%, -50%);
-    clip-path: circle(7.17vh at 50% 50%);
-    border-radius: 0;
-    box-shadow: none !important;
-}
-#minimap3d .mm-north { display: none; }
-/* inventory open: the map goes (d11_hud's ring already hides with any WHIP screen). #minimap3d is the body's last
+/* inventory open: the map goes (d11_hud's street line already hides with any WHIP screen). #minimap3d is the body's last
    child; a custom renderer uses #inv-custom-root (hidden when closed; empty without a renderer), WHIP's own
    #inv-overlay.open. */
 #inv-custom-root:not([hidden]):not(:empty) ~ #minimap3d,

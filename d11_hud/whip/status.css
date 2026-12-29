@@ -1,9 +1,9 @@
 /* ========================================
    d11_hud inside whip_core's page: WHIP's status gauges make room for d11_hud's (theme.css imports it).
      - hides WHIP's gauges (health, armour, hunger, thirst, oxygen...) but the voice;
-     - keeps WHIP's capsule for chat and notifications only, as a dark card above d11_hud's status pills;
-     - dresses WHIP's voice gauge as a single circle on the right, above the speedometer (only whip_core knows when
-       the player talks).
+     - keeps WHIP's capsule for chat and notifications only, as a dark card above d11_hud's status bars;
+     - dresses WHIP's voice gauge as a single circle above the status bars, left of d11_hud's radio (only whip_core
+       knows when the player talks).
    Works with both WHIP HUD skins: ':not(.d11-off)' weighs the same as '.skin-black', so these rules tie with
    hud-skin.css and win by coming later.
    Keeping WHIP's own gauges instead: D11Hud.Status = false and drop status.css's line from theme.css.
@@ -11,8 +11,8 @@
    ======================================== */
 
 #status-hud {
-    /* d11_hud's 1rem (16px) undoing #status-hud's zoom (--ui-scale x 1.25) */
-    --d11-u: calc(16px / (var(--ui-scale) * 1.25));
+    /* d11_hud's 1rem (1.4815vh: 16px at 1080p) undoing #status-hud's zoom (--hud-scale x 1.25; --ui-scale before 1.6) */
+    --d11-u: calc(1.4815vh / (var(--hud-scale, var(--ui-scale)) * 1.25));
     --d11-ink: #EBF2ED;
     --d11-panel: rgba(16, 20, 25, 0.88);
     --d11-line: rgba(235, 242, 237, 0.16);
@@ -22,9 +22,9 @@
 /* ---------- WHIP's gauges: only the voice stays ---------- */
 #status-hud:not(.d11-off) #statusHudStats > .sh-stat:not([data-stat="voice"]) { display: none !important; }
 
-/* the empty capsule disappears; with chat or a notification it becomes a dark card above the status pills */
+/* the empty capsule disappears; with chat or a notification it becomes a dark card above the status bars */
 /* !important: on the black skin status-hud.js writes left/bottom inline (gauges under the radar frame) */
-#status-hud:not(.d11-off) #statusHudWrapper { left: calc(2 * var(--d11-u)) !important; bottom: calc(6.6 * var(--d11-u)) !important; }
+#status-hud:not(.d11-off) #statusHudWrapper { left: calc(2 * var(--d11-u)) !important; bottom: calc(7.6 * var(--d11-u)) !important; }
 #status-hud:not(.d11-off) #statusHudContainer.mode-stats {
     background: transparent;
     border-color: transparent;
@@ -45,12 +45,14 @@
 #status-hud #capsuleInput { font-family: var(--ui-font); color: var(--d11-ink); caret-color: var(--ui-accent); }
 
 /* ---------- voice: one circle, its size is the range ----------
-   right 2rem, bottom 15.6rem (above d11_hud's speedometer, drawn at 1.15x); WHIP sends the range as --sh-p 20/50/100 (whisper/normal/shout). */
+   Above d11_hud's status bars, with the radio (ui/radio.css) on its right; WHIP sends the range as --sh-p 20/50/100
+   (whisper/normal/shout). */
 #status-hud:not(.d11-off) #statusHudStats > .sh-stat[data-stat="voice"] {
     position: fixed;
-    right: calc(2 * var(--d11-u));
-    bottom: calc(15.6 * var(--d11-u));
-    width: calc(2.1 * var(--d11-u)) !important;
+    left: calc(2 * var(--d11-u));
+    right: auto;
+    bottom: calc(5 * var(--d11-u));
+    width: calc(2.6 * var(--d11-u)) !important;
     height: calc(2.1 * var(--d11-u));
     margin: 0 !important;
     opacity: 1 !important;
@@ -58,7 +60,7 @@
     overflow: visible;
     animation: none;
     color: var(--d11-ink);
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+    filter: none;
     /* the circle's diameter: 1.23 / 1.74 / 2.24 rem */
     --d11-mic: calc(var(--d11-u) * min(0.9 + 0.0168 * var(--sh-p, 50), 2.24));
 }
@@ -77,7 +79,7 @@
     border-radius: 50%;
     overflow: visible;
     background: var(--d11-panel);
-    box-shadow: inset 0 0 0 calc(0.1 * var(--d11-u)) rgba(235, 242, 237, 0.5);
+    box-shadow: inset 0 0 0 calc(0.1 * var(--d11-u)) rgba(235, 242, 237, 0.75);
     transition: width 0.3s ease, height 0.3s ease, box-shadow 0.08s ease;
 }
 /* the wave: a faint ring outside that breathes while talking */
@@ -99,7 +101,7 @@
 #status-hud:not(.d11-off) #statusHudStats > .sh-stat[data-stat="voice"].talking { color: var(--d11-talk); }
 #status-hud:not(.d11-off) #statusHudStats > .sh-stat[data-stat="voice"].talking.radio { color: var(--d11-radio); }
 #status-hud:not(.d11-off) #statusHudStats > .sh-stat[data-stat="voice"].talking .sh-disc {
-    box-shadow: inset 0 0 0 calc(0.1 * var(--d11-u)) currentColor, 0 0 3px currentColor;
+    box-shadow: inset 0 0 0 calc(0.1 * var(--d11-u)) currentColor;
 }
 #status-hud:not(.d11-off) #statusHudStats > .sh-stat[data-stat="voice"].talking::after {
     opacity: 0.35;

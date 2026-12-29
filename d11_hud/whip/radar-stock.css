@@ -1,0 +1,11 @@
+/* The round minimap on a stock whip_core (no radar patch): WHIP's own box, cut to a circle in CSS and enlarged to the same
+   18.4vh. The box keeps its shape, so the map does not stretch. WHIP's "N" sits on the box's edge, outside the circle. */
+#minimap3d {
+    left: 12.2vh !important;
+    top: 12.2vh !important;
+    transform: translate(-50%, -50%) scale(1.15);
+    clip-path: circle(8vh at 50% 50%);
+    border-radius: 0;
+    box-shadow: none !important;
+}
+#minimap3d .mm-north { display: none; }

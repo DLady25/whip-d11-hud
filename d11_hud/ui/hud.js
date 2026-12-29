@@ -42,6 +42,14 @@
     on('visible', visible => document.documentElement.classList.toggle('hud-hidden', visible === false));
     on('active', active => document.documentElement.classList.toggle('inactive', active !== true));
     on('inventoryOpen', open => document.documentElement.classList.toggle('inventory-open', open === true));
+    // The phone: how far the bottom-right corner moves so that it ends one gap (1.5rem) left of it (hud.css: --aside).
+    function makeRoom(left) {
+        const root = document.documentElement, rem = parseFloat(getComputedStyle(root).fontSize);
+        const aside = left > 0 ? Math.max(0, Math.round((1 - left) * window.innerWidth - .5 * rem)) : 0;
+        root.style.setProperty('--aside', `${-aside}px`);
+    }
+    on('phone', makeRoom);
+    window.addEventListener('resize', () => makeRoom(state.phone));
     on('logo', show => { document.getElementById('brand').hidden = show !== true; });
     on('showStatus', show => { document.getElementById('status').hidden = show === false; });
 
